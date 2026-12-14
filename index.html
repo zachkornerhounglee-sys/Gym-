@@ -1,0 +1,1150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#090b12">
+    <title>Gym Squad</title>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* =====================================
+           GLOBAL SETTINGS
+        ===================================== */
+
+        :root {
+            color-scheme: dark;
+            font-family: -apple-system, BlinkMacSystemFont,
+                "SF Pro Display", "Helvetica Neue", sans-serif;
+
+            --background: #090b12;
+            --glass: rgba(255, 255, 255, 0.075);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --text: #f7f8ff;
+            --muted: #a6b0c3;
+            --accent: #b9ceff;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+
+            background:
+                radial-gradient(
+                    ellipse at 15% 0%,
+                    #354766 0%,
+                    transparent 43%
+                ),
+                radial-gradient(
+                    ellipse at 100% 35%,
+                    #27334d 0%,
+                    transparent 42%
+                ),
+                var(--background);
+
+            background-attachment: fixed;
+
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* =====================================
+           MAIN LAYOUT
+        ===================================== */
+
+        .app {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 22px 17px 55px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-symbol {
+            color: var(--accent);
+            margin-right: 5px;
+        }
+
+        .profile-button {
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.09);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .profile-button:active {
+            transform: scale(0.96);
+        }
+
+        /* =====================================
+           HEADER
+        ===================================== */
+
+        .hero {
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 9vw, 55px);
+            line-height: 0.98;
+            letter-spacing: -2.5px;
+            margin: 0 0 13px;
+            font-weight: 800;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* =====================================
+           LIQUID GLASS
+        ===================================== */
+
+        .glass {
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,0.14),
+                    rgba(255,255,255,0.045)
+                );
+
+            border: 1px solid var(--glass-border);
+
+            box-shadow:
+                0 15px 45px rgba(0,0,0,0.25),
+                inset 0 1px 1px rgba(255,255,255,0.15);
+
+            backdrop-filter: blur(28px) saturate(150%);
+            -webkit-backdrop-filter: blur(28px) saturate(150%);
+        }
+
+        /* =====================================
+           WEEK SELECTOR
+        ===================================== */
+
+        .week-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 12px 14px;
+            border-radius: 23px;
+            margin-bottom: 15px;
+        }
+
+        .week-arrow {
+            width: 42px;
+            height: 42px;
+
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+
+            color: white;
+            background: rgba(255,255,255,0.09);
+
+            font-size: 24px;
+        }
+
+        .week-arrow:active {
+            background: rgba(255,255,255,0.2);
+            transform: scale(0.94);
+        }
+
+        .week-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* =====================================
+           DAY CARDS
+        ===================================== */
+
+        .days-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 13px;
+        }
+
+        .day-card {
+            padding: 17px;
+            border-radius: 24px;
+            transition: transform 0.2s ease;
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .day-name {
+            font-size: 17px;
+            font-weight: 750;
+            letter-spacing: -0.3px;
+        }
+
+        .day-date {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* =====================================
+           MORNING AND NIGHT BUTTONS
+        ===================================== */
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .session-button {
+            min-height: 91px;
+            padding: 13px;
+
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.11);
+
+            color: white;
+            text-align: left;
+
+            background: rgba(255,255,255,0.055);
+
+            transition:
+                background 0.2s ease,
+                border 0.2s ease,
+                transform 0.15s ease;
+        }
+
+        .session-button:active {
+            transform: scale(0.97);
+        }
+
+        .session-button.selected {
+            background: rgba(135,170,255,0.2);
+            border-color: rgba(170,195,255,0.65);
+            box-shadow: inset 0 0 20px rgba(150,180,255,0.07);
+        }
+
+        .session-title {
+            display: block;
+            font-size: 14px;
+            font-weight: 750;
+            margin-bottom: 9px;
+        }
+
+        .session-people {
+            display: block;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #c0c9da;
+            overflow-wrap: anywhere;
+        }
+
+        .session-empty {
+            color: #8490a5;
+        }
+
+        /* =====================================
+           FOOTER AND STATUS
+        ===================================== */
+
+        .footer-message {
+            margin-top: 22px;
+            color: #929db2;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .connection-status {
+            text-align: center;
+            color: #94a3bb;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        /* =====================================
+           NAME POPUP
+        ===================================== */
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 22px;
+
+            background: rgba(3,5,12,0.76);
+
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+
+            border-radius: 30px;
+
+            animation: appear 0.35s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-icon {
+            font-size: 30px;
+            margin-bottom: 17px;
+        }
+
+        .modal h2 {
+            font-size: 27px;
+            letter-spacing: -1px;
+            margin: 0 0 9px;
+        }
+
+        .modal-description {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.55;
+            margin-bottom: 22px;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 16px;
+
+            border: 1px solid rgba(255,255,255,0.17);
+            border-radius: 16px;
+
+            color: white;
+            background: rgba(255,255,255,0.09);
+
+            outline: none;
+            font-size: 16px;
+        }
+
+        .name-input:focus {
+            border-color: rgba(170,195,255,0.8);
+        }
+
+        .continue-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 13px;
+
+            border: none;
+            border-radius: 16px;
+
+            background: #e8efff;
+            color: #101725;
+
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .continue-button:active {
+            transform: scale(0.98);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media (min-width: 650px) {
+            .days-container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .day-card:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .app {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .day-card {
+                padding: 13px;
+            }
+
+            .session-button {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         MAIN APPLICATION
+    ====================================== -->
+
+    <main class="app">
+
+        <header class="topbar">
+            <div class="logo">
+                <span class="logo-symbol">✦</span>
+                GYM SQUAD
+            </div>
+
+            <button class="profile-button" id="profileButton">
+                Your name
+            </button>
+        </header>
+
+        <section class="hero">
+            <h1>
+                Make it<br>
+                happen together.
+            </h1>
+
+            <p>
+                Pick your sessions. See who's coming.
+                Keep your squad moving.
+            </p>
+        </section>
+
+        <!-- WEEK NAVIGATION -->
+
+        <section class="week-selector glass">
+
+            <button class="week-arrow" id="previousWeek">
+                ‹
+            </button>
+
+            <div class="week-title" id="weekTitle">
+                Loading week...
+            </div>
+
+            <button class="week-arrow" id="nextWeek">
+                ›
+            </button>
+
+        </section>
+
+        <!-- DAYS ARE GENERATED HERE -->
+
+        <section class="days-container" id="daysContainer">
+        </section>
+
+        <p class="footer-message">
+            Tap a session to add or remove yourself.<br>
+            Your squad's choices update automatically.
+        </p>
+
+        <div class="connection-status" id="connectionStatus">
+            Connecting to Gym Squad...
+        </div>
+
+    </main>
+
+    <!-- =====================================
+         NAME POPUP
+    ====================================== -->
+
+    <div class="overlay" id="nameOverlay">
+
+        <div class="modal glass">
+
+            <div class="modal-icon">✦</div>
+
+            <h2>Welcome to the squad.</h2>
+
+            <p class="modal-description">
+                First things first. What should your
+                friends call you?
+            </p>
+
+            <input
+                class="name-input"
+                id="nameInput"
+                type="text"
+                maxlength="24"
+                placeholder="Enter your name"
+                autocomplete="given-name"
+            >
+
+            <button
+                class="continue-button"
+                id="continueButton"
+            >
+                Let's go
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================
+         APPLICATION JAVASCRIPT
+    ====================================== -->
+
+    <script>
+
+        /* =====================================
+           SUPABASE CONFIGURATION
+        ===================================== */
+
+        const SUPABASE_URL =
+            "https://laurjijdskjoxgrihong.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_Ct8p-8k13oDwekvoZ7t7XA_gRPFgtex";
+
+        const database = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+
+        /* =====================================
+           APPLICATION STATE
+        ===================================== */
+
+        const DAYS = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+        ];
+
+        let currentName =
+            localStorage.getItem("gym-squad-name") || "";
+
+        let weekOffset = 0;
+
+        let attendance = [];
+
+        let realtimeChannel = null;
+
+        let loading = false;
+
+
+        /* =====================================
+           ELEMENT REFERENCES
+        ===================================== */
+
+        const elements = {
+            overlay: document.getElementById("nameOverlay"),
+
+            nameInput: document.getElementById("nameInput"),
+
+            continueButton:
+                document.getElementById("continueButton"),
+
+            profileButton:
+                document.getElementById("profileButton"),
+
+            previousWeek:
+                document.getElementById("previousWeek"),
+
+            nextWeek:
+                document.getElementById("nextWeek"),
+
+            weekTitle:
+                document.getElementById("weekTitle"),
+
+            daysContainer:
+                document.getElementById("daysContainer"),
+
+            connectionStatus:
+                document.getElementById("connectionStatus")
+        };
+
+
+        /* =====================================
+           GENERAL HELPERS
+        ===================================== */
+
+        function setStatus(message) {
+            elements.connectionStatus.textContent = message;
+        }
+
+        function escapeHTML(value) {
+            return String(value).replace(
+                /[&<>"']/g,
+                character => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                })[character]
+            );
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString(
+                "en-AU",
+                {
+                    day: "numeric",
+                    month: "short"
+                }
+            );
+        }
+
+
+        /* =====================================
+           WEEK CALCULATIONS
+        ===================================== */
+
+        function getMonday(date) {
+            const monday = new Date(
+                date.getFullYear(),
+                date.getMonth(),
+                date.getDate()
+            );
+
+            const day = monday.getDay();
+
+            const difference =
+                day === 0 ? -6 : 1 - day;
+
+            monday.setDate(
+                monday.getDate() + difference
+            );
+
+            return monday;
+        }
+
+        function getWeekStart() {
+            const monday = getMonday(new Date());
+
+            monday.setDate(
+                monday.getDate() + weekOffset * 7
+            );
+
+            return [
+                monday.getFullYear(),
+                String(monday.getMonth() + 1).padStart(2, "0"),
+                String(monday.getDate()).padStart(2, "0")
+            ].join("-");
+        }
+
+        function getWeekDates() {
+            const start = new Date(
+                getWeekStart() + "T12:00:00"
+            );
+
+            const dates = [];
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(start);
+
+                date.setDate(
+                    start.getDate() + i
+                );
+
+                dates.push(date);
+            }
+
+            return dates;
+        }
+
+        function updateWeekTitle() {
+            const dates = getWeekDates();
+
+            const first = formatDate(dates[0]);
+            const last = formatDate(dates[6]);
+
+            elements.weekTitle.textContent =
+                first + " – " + last;
+        }
+
+
+        /* =====================================
+           ATTENDANCE DATA
+        ===================================== */
+
+        function getPeople(day, slot) {
+            return attendance
+                .filter(record =>
+                    record.day === day &&
+                    record.slot === slot
+                )
+                .map(record => record.name);
+        }
+
+        function isAttending(day, slot) {
+            return attendance.some(record =>
+                record.day === day &&
+                record.slot === slot &&
+                record.name === currentName
+            );
+        }
+
+
+        /* =====================================
+           RENDER THE TIMETABLE
+        ===================================== */
+
+        function renderTimetable() {
+
+            updateWeekTitle();
+
+            const dates = getWeekDates();
+
+            elements.daysContainer.innerHTML = "";
+
+            DAYS.forEach((day, index) => {
+
+                const date = dates[index];
+
+                const card = document.createElement("article");
+
+                card.className = "day-card glass";
+
+                const morningPeople =
+                    getPeople(day, "morning");
+
+                const nightPeople =
+                    getPeople(day, "night");
+
+                const morningSelected =
+                    isAttending(day, "morning");
+
+                const nightSelected =
+                    isAttending(day, "night");
+
+                card.innerHTML = `
+
+                    <div class="day-header">
+
+                        <span class="day-name">
+                            ${day}
+                        </span>
+
+                        <span class="day-date">
+                            ${formatDate(date)}
+                        </span>
+
+                    </div>
+
+                    <div class="session-grid">
+
+                        <button
+                            class="session-button
+                            ${morningSelected ? "selected" : ""}"
+                            data-day="${day}"
+                            data-slot="morning"
+                        >
+
+                            <span class="session-title">
+                                ☀️ Morning
+                                ${morningSelected ? "✓" : ""}
+                            </span>
+
+                            <span class="session-people">
+                                ${morningPeople.length
+                                    ? morningPeople.map(escapeHTML).join(", ")
+                                    : '<span class="session-empty">No one yet</span>'
+                                }
+                            </span>
+
+                        </button>
+
+                        <button
+                            class="session-button
+                            ${nightSelected ? "selected" : ""}"
+                            data-day="${day}"
+                            data-slot="night"
+                        >
+
+                            <span class="session-title">
+                                🌙 Night
+                                ${nightSelected ? "✓" : ""}
+                            </span>
+
+                            <span class="session-people">
+                                ${nightPeople.length
+                                    ? nightPeople.map(escapeHTML).join(", ")
+                                    : '<span class="session-empty">No one yet</span>'
+                                }
+                            </span>
+
+                        </button>
+
+                    </div>
+                `;
+
+                elements.daysContainer.appendChild(card);
+
+            });
+
+            addSessionListeners();
+        }
+
+
+        /* =====================================
+           SESSION BUTTON LISTENERS
+        ===================================== */
+
+        function addSessionListeners() {
+
+            const buttons =
+                document.querySelectorAll(".session-button");
+
+            buttons.forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const day = button.dataset.day;
+
+                    const slot = button.dataset.slot;
+
+                    toggleAttendance(day, slot);
+
+                });
+
+            });
+
+        }
+
+
+        /* =====================================
+           LOAD ATTENDANCE FROM SUPABASE
+        ===================================== */
+
+        async function loadAttendance() {
+
+            if (loading) return;
+
+            loading = true;
+
+            setStatus("Syncing attendance...");
+
+            const week = getWeekStart();
+
+            const { data, error } = await database
+                .from("gym_attendance")
+                .select("week_start, day, slot, name")
+                .eq("week_start", week);
+
+            loading = false;
+
+            if (error) {
+
+                console.error(error);
+
+                setStatus(
+                    "Connection error: " + error.message
+                );
+
+                return;
+            }
+
+            attendance = data || [];
+
+            renderTimetable();
+
+            setStatus("● Live syncing enabled");
+        }
+
+
+        /* =====================================
+           ADD OR REMOVE ATTENDANCE
+        ===================================== */
+
+        async function toggleAttendance(day, slot) {
+
+            if (!currentName) {
+
+                openNamePopup();
+
+                return;
+            }
+
+            const week = getWeekStart();
+
+            const alreadyAttending =
+                attendance.some(record =>
+                    record.week_start === week &&
+                    record.day === day &&
+                    record.slot === slot &&
+                    record.name === currentName
+                );
+
+            setStatus("Saving your session...");
+
+            let result;
+
+            if (alreadyAttending) {
+
+                result = await database
+                    .from("gym_attendance")
+                    .delete()
+                    .eq("week_start", week)
+                    .eq("day", day)
+                    .eq("slot", slot)
+                    .eq("name", currentName);
+
+            } else {
+
+                result = await database
+                    .from("gym_attendance")
+                    .upsert(
+                        {
+                            week_start: week,
+                            day: day,
+                            slot: slot,
+                            name: currentName
+                        },
+                        {
+                            onConflict:
+                                "week_start,day,slot,name"
+                        }
+                    );
+
+            }
+
+            if (result.error) {
+
+                console.error(result.error);
+
+                setStatus(
+                    "Couldn't save: " + result.error.message
+                );
+
+                return;
+            }
+
+            await loadAttendance();
+        }
+
+
+        /* =====================================
+           NAME MANAGEMENT
+        ===================================== */
+
+        function openNamePopup() {
+
+            elements.nameInput.value = currentName;
+
+            elements.overlay.classList.remove("hidden");
+
+            setTimeout(() => {
+                elements.nameInput.focus();
+            }, 100);
+        }
+
+        function saveName() {
+
+            const newName =
+                elements.nameInput.value.trim().slice(0, 24);
+
+            if (!newName) {
+
+                elements.nameInput.focus();
+
+                return;
+            }
+
+            currentName = newName;
+
+            localStorage.setItem(
+                "gym-squad-name",
+                currentName
+            );
+
+            elements.profileButton.textContent =
+                currentName;
+
+            elements.overlay.classList.add("hidden");
+
+            loadAttendance();
+        }
+
+
+        /* =====================================
+           REALTIME UPDATES
+        ===================================== */
+
+        function setupRealtime() {
+
+            if (realtimeChannel) {
+
+                database.removeChannel(realtimeChannel);
+
+            }
+
+            realtimeChannel = database
+                .channel("gym-squad-attendance")
+
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "*",
+                        schema: "public",
+                        table: "gym_attendance"
+                    },
+                    () => {
+
+                        loadAttendance();
+
+                    }
+                )
+
+                .subscribe(status => {
+
+                    if (status === "SUBSCRIBED") {
+
+                        setStatus("● Connected to live updates");
+
+                    }
+
+                });
+
+        }
+
+
+        /* =====================================
+           WEEK NAVIGATION
+        ===================================== */
+
+        elements.previousWeek.addEventListener(
+            "click",
+            () => {
+
+                weekOffset--;
+
+                loadAttendance();
+
+            }
+        );
+
+        elements.nextWeek.addEventListener(
+            "click",
+            () => {
+
+                weekOffset++;
+
+                loadAttendance();
+
+            }
+        );
+
+
+        /* =====================================
+           BUTTON EVENTS
+        ===================================== */
+
+        elements.continueButton.addEventListener(
+            "click",
+            saveName
+        );
+
+        elements.nameInput.addEventListener(
+            "keydown",
+            event => {
+
+                if (event.key === "Enter") {
+
+                    saveName();
+
+                }
+
+            }
+        );
+
+        elements.profileButton.addEventListener(
+            "click",
+            openNamePopup
+        );
+
+
+        /* =====================================
+           INITIALISE APPLICATION
+        ===================================== */
+
+        function initialiseApp() {
+
+            if (currentName) {
+
+                elements.profileButton.textContent =
+                    currentName;
+
+                elements.overlay.classList.add("hidden");
+
+            } else {
+
+                openNamePopup();
+
+            }
+
+            setupRealtime();
+
+            loadAttendance();
+
+        }
+
+        initialiseApp();
+
+    </script>
+
+</body>
+</html>
